@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - MiPanel</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.animate-slide-in{animation:slideIn .3s ease-out}
+.animate-fade-in{animation:fadeIn .5s ease-out}
+.stat-card{transition:all .3s ease}
+.stat-card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,0.1)}
+</style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100">
+
+<div class="flex min-h-screen">
+
+<!-- SIDEBAR SIEMPRE VISIBLE -->
+<aside class="w-64 bg-white border-r flex flex-col min-h-screen shadow-lg">
+  <div class="h-16 flex items-center px-6 border-b">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+        <span class="text-white font-bold text-sm">MP</span>
+      </div>
+      <span class="font-bold text-lg bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">MiPanel</span>
+    </div>
+  </div>
+  
+  <nav class="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
+    <a href="index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-md">
+      <span class="text-xl">📊</span>
+      <span class="font-medium">Dashboard</span>
+    </a>
+    <a href="ventas.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+      <span class="text-xl">💰</span>
+      <span class="font-medium">Ventas</span>
+    </a>
+    <a href="productos.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+      <span class="text-xl">🍔</span>
+      <span class="font-medium">Productos</span>
+    </a>
+    <a href="deudores.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+      <span class="text-xl">👥</span>
+      <span class="font-medium">Deudores</span>
+    </a>
+    <a href="gastos.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+      <span class="text-xl">📦</span>
+      <span class="font-medium">Gastos</span>
+    </a>
+    <a href="caja.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+      <span class="text-xl">💵</span>
+      <span class="font-medium">Caja</span>
+    </a>
+    <a href="metas.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+      <span class="text-xl">🎯</span>
+      <span class="font-medium">Metas</span>
+    </a>
+    <a href="configuracion.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all">
+      <span class="text-xl">⚙️</span>
+      <span class="font-medium">Configuración</span>
+    </a>
+  </nav>
+  
+  <div class="p-4 border-t">
+    <div class="bg-gradient-to-r from-indigo-50 to-purple-50 p-4 rounded-xl">
+      <p class="text-xs text-slate-600 mb-1">Ganancia Real</p>
+      <p id="gananciaS" class="text-lg font-bold text-slate-800">$0</p>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="flex-1 p-8 space-y-6 overflow-y-auto">
+
+<div class="animate-slide-in">
+  <h1 class="text-3xl font-bold text-slate-800 mb-2">Dashboard</h1>
+  <p class="text-slate-600">Resumen general de tu negocio</p>
+</div>
+
+<!-- Metas -->
+<div id="metasDestacadas"></div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in">
+  <div class="stat-card bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+        <span class="text-2xl">💵</span>
+      </div>
+      <span class="text-xs font-semibold text-green-600 bg-green-50 px-2 py-1 rounded-full">Ventas</span>
+    </div>
+    <p class="text-sm text-slate-600 mb-1">Ingresos Totales</p>
+    <h2 id="ingresosBox" class="text-3xl font-bold text-slate-800">$0</h2>
+  </div>
+
+  <div class="stat-card bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+        <span class="text-2xl">📦</span>
+      </div>
+      <span class="text-xs font-semibold text-red-600 bg-red-50 px-2 py-1 rounded-full">Egresos</span>
+    </div>
+    <p class="text-sm text-slate-600 mb-1">Gastos Totales</p>
+    <h2 id="gastosBox" class="text-3xl font-bold text-slate-800">$0</h2>
+  </div>
+
+  <div class="stat-card bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+        <span class="text-2xl">⏳</span>
+      </div>
+      <span class="text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-1 rounded-full">Pendiente</span>
+    </div>
+    <p class="text-sm text-slate-600 mb-1">Deudas Pendientes</p>
+    <h2 id="deudasBox" class="text-3xl font-bold text-slate-800">$0</h2>
+  </div>
+
+  <div class="stat-card bg-gradient-to-br from-indigo-500 to-purple-600 p-6 rounded-2xl shadow-lg">
+    <div class="flex items-center justify-between mb-3">
+      <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+        <span class="text-2xl">🎯</span>
+      </div>
+      <span class="text-xs font-semibold text-white bg-white/20 px-2 py-1 rounded-full">Real</span>
+    </div>
+    <p class="text-sm text-white/90 mb-1">Ganancia Real</p>
+    <h2 id="gananciaBox" class="text-3xl font-bold text-white">$0</h2>
+  </div>
+</div>
+
+<!-- Cierre de Caja -->
+<div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100 animate-fade-in">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h3 class="font-bold text-lg text-slate-800">Cierre de Caja - Hoy</h3>
+      <p class="text-sm text-slate-500" id="fechaHoy"></p>
+    </div>
+    <button onclick="cerrarCaja()" class="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all">
+      💾 Cerrar Caja
+    </button>
+  </div>
+  
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+    <div class="bg-slate-50 p-4 rounded-xl">
+      <p class="text-xs text-slate-600 mb-1">Ventas del Día</p>
+      <p id="ventasHoy" class="text-2xl font-bold text-slate-800">0</p>
+    </div>
+    <div class="bg-green-50 p-4 rounded-xl">
+      <p class="text-xs text-green-700 mb-1">Efectivo</p>
+      <p id="efectivoHoy" class="text-2xl font-bold text-green-700">$0</p>
+    </div>
+    <div class="bg-blue-50 p-4 rounded-xl">
+      <p class="text-xs text-blue-700 mb-1">Nequi/Transfer.</p>
+      <p id="nequiHoy" class="text-2xl font-bold text-blue-700">$0</p>
+    </div>
+    <div class="bg-red-50 p-4 rounded-xl">
+      <p class="text-xs text-red-700 mb-1">Deudas</p>
+      <p id="deudasHoy" class="text-2xl font-bold text-red-700">$0</p>
+    </div>
+    <div class="bg-indigo-50 p-4 rounded-xl">
+      <p class="text-xs text-indigo-700 mb-1">Total Real Caja</p>
+      <p id="totalCajaHoy" class="text-2xl font-bold text-indigo-700">$0</p>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+  <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+    <h3 class="font-bold text-lg text-slate-800 mb-4">Ingresos vs Gastos</h3>
+    <div class="h-64"><canvas id="chartIngresos"></canvas></div>
+  </div>
+  <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+    <h3 class="font-bold text-lg text-slate-800 mb-4">Productos Más Vendidos</h3>
+    <div class="h-64"><canvas id="chartVentas"></canvas></div>
+  </div>
+</div>
+
+<!-- Historial -->
+<div class="bg-white p-6 rounded-2xl shadow-md border border-slate-100">
+  <h3 class="font-bold text-lg text-slate-800 mb-4">Historial de Cierres</h3>
+  <div id="historialCierres"></div>
+</div>
+
+</main>
+</div>
+
+<div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-3"></div>
+
+<script>
+function mostrarToast(msg,tipo='success'){const c=document.getElementById('toastContainer');const t=document.createElement('div');const icons={success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};const colors={success:'from-green-500 to-green-600',error:'from-red-500 to-red-600',warning:'from-yellow-500 to-yellow-600',info:'from-blue-500 to-blue-600'};t.className=`bg-gradient-to-r ${colors[tipo]} text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 min-w-[300px] animate-slide-in`;t.innerHTML=`<span class="text-2xl">${icons[tipo]}</span><span class="font-semibold">${msg}</span>`;c.appendChild(t);setTimeout(()=>t.remove(),3000);}
+
+let ventas=JSON.parse(localStorage.getItem("ventas"))||[];
+let gastos=JSON.parse(localStorage.getItem("gastos"))||[];
+let metas=JSON.parse(localStorage.getItem("metas"))||[];
+let cierres=JSON.parse(localStorage.getItem("cierres"))||[];
+
+function calcStats(){let ing=0,deud=0,tg=0;ventas.forEach(v=>{if(v.metodo==='Deuda')deud+=v.precio;else ing+=v.precio;});gastos.forEach(g=>tg+=g.monto);return{ing,deud,tg,ganancia:ing-tg};}
+function calcHoy(){const hoy=new Date().toLocaleDateString('es-ES');let cnt=0,ef=0,nq=0,dh=0;ventas.forEach(v=>{if(v.fecha===hoy){cnt++;if(v.metodo==='Efectivo')ef+=v.precio;else if(v.metodo==='Nequi')nq+=v.precio;else if(v.metodo==='Deuda')dh+=v.precio;}});return{cnt,ef,nq,dh,total:ef+nq};}
+
+function renderDash(){
+  const s=calcStats();const h=calcHoy();
+  document.getElementById("ingresosBox").innerText="$"+s.ing.toLocaleString();
+  document.getElementById("gastosBox").innerText="$"+s.tg.toLocaleString();
+  document.getElementById("deudasBox").innerText="$"+s.deud.toLocaleString();
+  document.getElementById("gananciaBox").innerText="$"+s.ganancia.toLocaleString();
+  document.getElementById("gananciaS").innerText="$"+s.ganancia.toLocaleString();
+  document.getElementById("ventasHoy").innerText=h.cnt;
+  document.getElementById("efectivoHoy").innerText="$"+h.ef.toLocaleString();
+  document.getElementById("nequiHoy").innerText="$"+h.nq.toLocaleString();
+  document.getElementById("deudasHoy").innerText="$"+h.dh.toLocaleString();
+  document.getElementById("totalCajaHoy").innerText="$"+h.total.toLocaleString();
+  document.getElementById("fechaHoy").innerText=new Date().toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function renderMetas(){
+  const s=calcStats();const ma=metas.filter(m=>!m.completada);
+  if(ma.length===0){document.getElementById("metasDestacadas").innerHTML='';return;}
+  let html='<div class="bg-gradient-to-br from-purple-500 to-indigo-600 p-6 rounded-2xl shadow-lg text-white"><h3 class="font-bold text-xl mb-4">🎯 Tus Metas</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4">';
+  ma.slice(0,2).forEach(m=>{
+    const prog=Math.min((s.ganancia/m.monto)*100,100);
+    const falta=Math.max(m.monto-s.ganancia,0);
+    html+=`<div class="bg-white/10 backdrop-blur p-4 rounded-xl"><div class="flex items-center justify-between mb-2"><h4 class="font-semibold">${m.nombre}</h4><span class="text-sm bg-white/20 px-2 py-1 rounded-full">${prog.toFixed(0)}%</span></div><div class="mb-2"><div class="w-full bg-white/20 rounded-full h-2"><div class="bg-white rounded-full h-2 transition-all" style="width:${prog}%"></div></div></div><div class="flex justify-between text-sm"><span>$${s.ganancia.toLocaleString()}</span><span>$${m.monto.toLocaleString()}</span></div>${falta>0?`<p class="text-xs mt-2">Faltan $${falta.toLocaleString()}</p>`:`<p class="text-xs mt-2">🎉 ¡Alcanzada!</p>`}</div>`;
+  });
+  html+='</div></div>';
+  document.getElementById("metasDestacadas").innerHTML=html;
+}
+
+function cerrarCaja(){
+  const hoy=new Date().toLocaleDateString('es-ES');
+  const ex=cierres.find(c=>c.fecha===hoy);
+  if(ex){if(!confirm('Ya hay cierre hoy. ¿Actualizar?'))return;cierres=cierres.filter(c=>c.fecha!==hoy);}
+  const d=calcHoy();
+  cierres.unshift({fecha:hoy,...d,timestamp:Date.now()});
+  localStorage.setItem("cierres",JSON.stringify(cierres));
+  renderHistorial();
+  mostrarToast('Caja cerrada correctamente!','success');
+}
+
+function renderHistorial(){
+  if(cierres.length===0){document.getElementById("historialCierres").innerHTML='<p class="text-slate-500 text-center py-4">No hay cierres registrados</p>';return;}
+  let html='';
+  cierres.slice(0,5).forEach(c=>{
+    html+=`<div class="bg-slate-50 p-4 rounded-xl mb-3"><div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3"><div><h4 class="font-bold text-slate-800">${c.fecha}</h4><p class="text-sm text-slate-600">${c.cnt} ventas realizadas</p></div><div class="grid grid-cols-4 gap-3 text-sm"><div><p class="text-xs text-slate-500">Efectivo</p><p class="font-bold text-green-600">$${c.ef.toLocaleString()}</p></div><div><p class="text-xs text-slate-500">Nequi</p><p class="font-bold text-blue-600">$${c.nq.toLocaleString()}</p></div><div><p class="text-xs text-slate-500">Deudas</p><p class="font-bold text-red-600">$${c.dh.toLocaleString()}</p></div><div><p class="text-xs text-slate-500">Total</p><p class="font-bold text-indigo-600">$${c.total.toLocaleString()}</p></div></div></div></div>`;
+  });
+  document.getElementById("historialCierres").innerHTML=html;
+}
+
+function renderCharts(){
+  const dias={};const gastoDia={};
+  ventas.forEach(v=>{if(v.metodo!=='Deuda')dias[v.fecha]=(dias[v.fecha]||0)+v.precio;});
+  gastos.forEach(g=>gastoDia[g.fecha]=(gastoDia[g.fecha]||0)+g.monto);
+  const labels=[...new Set([...Object.keys(dias),...Object.keys(gastoDia)])].sort().slice(-7);
+  
+  new Chart(document.getElementById('chartIngresos'),{
+    type:'line',
+    data:{
+      labels:labels,
+      datasets:[{
+        label:'Ingresos',
+        data:labels.map(l=>dias[l]||0),
+        borderColor:'#10b981',
+        backgroundColor:'rgba(16,185,129,0.1)',
+        borderWidth:3,
+        fill:true,
+        tension:0.4
+      },{
+        label:'Gastos',
+        data:labels.map(l=>gastoDia[l]||0),
+        borderColor:'#ef4444',
+        backgroundColor:'rgba(239,68,68,0.1)',
+        borderWidth:3,
+        fill:true,
+        tension:0.4
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom'}},
+      scales:{y:{beginAtZero:true}}
+    }
+  });
+  
+  const prods={};
+  ventas.forEach(v=>prods[v.producto]=(prods[v.producto]||0)+1);
+  const top=Object.entries(prods).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  
+  new Chart(document.getElementById('chartVentas'),{
+    type:'bar',
+    data:{
+      labels:top.map(t=>t[0]),
+      datasets:[{
+        label:'Ventas',
+        data:top.map(t=>t[1]),
+        backgroundColor:['#8b5cf6','#ec4899','#f59e0b','#10b981','#3b82f6'],
+        borderRadius:8
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true}}
+    }
+  });
+}
+
+renderDash();
+renderMetas();
+renderHistorial();
+renderCharts();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Productos - MiPanel</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.animate-slide-in{animation:slideIn .3s ease-out}
+</style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100">
+<div class="flex min-h-screen">
+<aside class="w-64 bg-white border-r flex flex-col min-h-screen shadow-lg">
+  <div class="h-16 flex items-center px-6 border-b">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+        <span class="text-white font-bold text-sm">MP</span>
+      </div>
+      <span class="font-bold text-lg bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">MiPanel</span>
+    </div>
+  </div>
+  <nav class="flex-1 px-3 py-6 space-y-2 overflow-y-auto">
+    <a href="index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"><span class="text-xl">📊</span><span class="font-medium">Dashboard</span></a>
+    <a href="ventas.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"><span class="text-xl">💰</span><span class="font-medium">Ventas</span></a>
+    <a href="productos.html" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-md transition-all"><span class="text-xl">🍔</span><span class="font-medium">Productos</span></a>
+    <a href="deudores.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"><span class="text-xl">👥</span><span class="font-medium">Deudores</span></a>
+    <a href="gastos.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"><span class="text-xl">📦</span><span class="font-medium">Gastos</span></a>
+    <a href="caja.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"><span class="text-xl">💵</span><span class="font-medium">Caja</span></a>
+    <a href="metas.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"><span class="text-xl">🎯</span><span class="font-medium">Metas</span></a>
+    <a href="configuracion.html" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-600 hover:bg-slate-100 transition-all"><span class="text-xl">⚙️</span><span class="font-medium">Config</span></a>
+  </nav>
+</aside>
+<main class="flex-1 p-8 overflow-y-auto">
+<div class="flex items-center justify-between mb-6">
+  <div><h1 class="text-3xl font-bold text-slate-800 mb-2">Menú de Productos</h1><p class="text-slate-600">Gestiona tu catálogo</p></div>
+  <button onclick="abrirModal()" class="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-6 py-3 rounded-xl font-semibold shadow-lg">➕ Nuevo</button>
+</div>
+<div id="lista"></div>
+</main>
+<div id="modal" class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 p-4">
+  <div class="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl">
+    <h2 class="text-2xl font-bold mb-6">Nuevo Producto</h2>
+    <form id="form" class="space-y-4">
+      <div><label class="block text-sm font-semibold mb-2">Nombre</label><input id="nombre" type="text" class="w-full px-4 py-3 border-2 rounded-xl" required></div>
+      <div><label class="block text-sm font-semibold mb-2">Precio</label><input id="precio" type="number" class="w-full px-4 py-3 border-2 rounded-xl" required min="0"></div>
+      <div class="flex gap-3"><button type="submit" class="flex-1 bg-indigo-600 text-white px-6 py-3 rounded-xl font-semibold">Guardar</button><button type="button" onclick="cerrarModal()" class="flex-1 bg-slate-200 px-6 py-3 rounded-xl font-semibold">Cancelar</button></div>
+    </form>
+  </div>
+</div>
+</div>
+<div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-3"></div>
+<script>
+function mostrarToast(msg,tipo='success'){const c=document.getElementById('toastContainer');const t=document.createElement('div');const icons={success:'✅',error:'❌',warning:'⚠️',info:'ℹ️'};const colors={success:'from-green-500 to-green-600',error:'from-red-500 to-red-600',warning:'from-yellow-500 to-yellow-600',info:'from-blue-500 to-blue-600'};t.className=`bg-gradient-to-r ${colors[tipo]} text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 min-w-[300px] animate-slide-in`;t.innerHTML=`<span class="text-2xl">${icons[tipo]}</span><span class="font-semibold">${msg}</span>`;c.appendChild(t);setTimeout(()=>t.remove(),3000);}
+const PRODS=[{n:"Salchipapa Sencilla",p:12000},{n:"Salchipapa de Pollo",p:18000},{n:"Salchipapa 4 Carnes (Mediana)",p:22000},{n:"Salchipapa 4 Carnes (Grande)",p:30000},{n:"Perro Sencillo",p:6000},{n:"Buti-Perro",p:8000},{n:"Chori-Perro",p:8000},{n:"Perro Suizo",p:16000},{n:"Hamburguesa de Carne",p:15000},{n:"Hamburguesa de Pollo",p:19000},{n:"Hamburguesa Mixta",p:22000},{n:"Asado de Pollo",p:20000},{n:"Asado de Cerdo",p:20000},{n:"Asado Mixto",p:25000},{n:"Porción de Papas",p:3500},{n:"Queso Mozzarella",p:4000},{n:"Gaseosa Personal",p:4000},{n:"Gaseosa Litros",p:5000},{n:"Gaseosa Litros 2L",p:7000},{n:"Agua",p:2500}];
+let productos=JSON.parse(localStorage.getItem("productos"))||PRODS.map((p,i)=>({id:i+1,nombre:p.n,precio:p.p}));
+localStorage.setItem("productos",JSON.stringify(productos));
+function abrirModal(){modal.classList.remove("hidden");modal.classList.add("flex");form.reset();}
+function cerrarModal(){modal.classList.add("hidden");}
+document.getElementById("form").onsubmit=e=>{e.preventDefault();const p={id:Date.now(),nombre:nombre.value,precio:Number(precio.value)};productos.push(p);localStorage.setItem("productos",JSON.stringify(productos));cerrarModal();render();mostrarToast('Producto creado!','success');};
+function eliminar(id){if(confirm('¿Eliminar?')){productos=productos.filter(p=>p.id!==id);localStorage.setItem("productos",JSON.stringify(productos));render();mostrarToast('Eliminado','info');}}
+function render(){let html='<div class="bg-white p-6 rounded-2xl shadow-md"><div class="grid grid-cols-1 md:grid-cols-3 gap-4">';productos.forEach(p=>{html+=`<div class="bg-slate-50 p-4 rounded-xl flex items-center justify-between"><div><h4 class="font-semibold">${p.nombre}</h4><p class="text-2xl font-bold text-indigo-600">$${p.precio.toLocaleString()}</p></div><button onclick="eliminar(${p.id})" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg">🗑</button></div>`;});html+='</div></div>';document.getElementById("lista").innerHTML=html;}
+render();
+</script>
+</body>
+</html>
